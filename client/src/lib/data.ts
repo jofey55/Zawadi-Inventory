@@ -8,6 +8,7 @@ export interface InventoryItem {
   quantity: number;
   unit: string;
   lowStockLevel: number;
+  barcode?: string;
 }
 
 export const INVENTORY_DATA: InventoryItem[] = [

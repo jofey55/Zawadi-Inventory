@@ -1,43 +1,67 @@
 import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { Scan, X, Camera } from "lucide-react";
-import { useState, useEffect } from "react";
+import { Scan, QrCode } from "lucide-react";
+import { useState } from "react";
 import { useInventoryStore } from "@/lib/store";
 import { useToast } from "@/hooks/use-toast";
 
-export function BarcodeScanner() {
+interface BarcodeScannerProps {
+  onScan?: (barcode: string) => void;
+  trigger?: React.ReactNode;
+}
+
+export function BarcodeScanner({ onScan, trigger }: BarcodeScannerProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [isScanning, setIsScanning] = useState(false);
-  const { items, incrementQuantity } = useInventoryStore();
+  const { items, incrementQuantity, findItemByBarcode } = useInventoryStore();
   const { toast } = useToast();
 
-  // Mock scan function
   const simulateScan = () => {
     setIsScanning(true);
     
-    // Pick a random item to "find"
     setTimeout(() => {
-      const randomItem = items[Math.floor(Math.random() * items.length)];
+      // Mock barcode generation
+      const mockBarcode = `890${Math.floor(Math.random() * 1000000)}`;
       
-      incrementQuantity(randomItem.id);
+      if (onScan) {
+        // Link Mode
+        onScan(mockBarcode);
+        setIsOpen(false);
+      } else {
+        // Lookup Mode
+        const item = findItemByBarcode(mockBarcode) || 
+                    // Fallback for demo: find a random item if no match
+                    items[Math.floor(Math.random() * items.length)];
+        
+        if (item) {
+          incrementQuantity(item.id);
+          toast({
+            title: "Item Scanned!",
+            description: `Found ${item.name}. Quantity increased to ${item.quantity + 1}.`,
+            duration: 2000,
+          });
+        } else {
+          toast({
+            title: "Unknown Barcode",
+            description: `No item found for barcode ${mockBarcode}`,
+            variant: "destructive",
+          });
+        }
+        setIsOpen(false);
+      }
       
-      toast({
-        title: "Item Scanned!",
-        description: `Found ${randomItem.name}. Quantity increased to ${randomItem.quantity + 1}.`,
-        duration: 2000,
-      });
-
       setIsScanning(false);
-      setIsOpen(false);
     }, 1500);
   };
 
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
       <DialogTrigger asChild>
-        <Button variant="outline" size="icon" className="h-10 w-10 shrink-0">
-          <Scan className="h-5 w-5" />
-        </Button>
+        {trigger || (
+          <Button variant="outline" size="icon" className="h-10 w-10 shrink-0">
+            <Scan className="h-5 w-5" />
+          </Button>
+        )}
       </DialogTrigger>
       <DialogContent className="sm:max-w-md p-0 border-0 bg-black text-white h-[80vh] sm:h-auto overflow-hidden flex flex-col">
         <div className="relative flex-1 flex flex-col items-center justify-center bg-zinc-900 min-h-[400px]">
@@ -54,7 +78,9 @@ export function BarcodeScanner() {
             <div className="w-full h-0.5 bg-red-500/80 animate-[scan_2s_ease-in-out_infinite]" />
           </div>
 
-          <p className="mt-8 text-zinc-400 font-mono text-sm">Align barcode within frame</p>
+          <p className="mt-8 text-zinc-400 font-mono text-sm">
+            {onScan ? "Scan barcode to link" : "Scan item to count"}
+          </p>
 
           {isScanning && (
             <div className="absolute inset-0 bg-black/50 flex items-center justify-center z-50">

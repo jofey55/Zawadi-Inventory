@@ -1,18 +1,21 @@
-import { Minus, Plus, Pencil, AlertTriangle } from "lucide-react";
+import { Minus, Plus, Pencil, AlertTriangle, QrCode } from "lucide-react";
 import { InventoryItem as ItemType } from "@/lib/data";
 import { useInventoryStore } from "@/lib/store";
 import { useState, useRef, useEffect } from "react";
 import { cn } from "@/lib/utils";
+import { BarcodeScanner } from "@/components/barcode-scanner";
+import { useToast } from "@/hooks/use-toast";
 
 interface InventoryItemProps {
   item: ItemType;
 }
 
 export function InventoryItem({ item }: InventoryItemProps) {
-  const { incrementQuantity, decrementQuantity, updateQuantity } = useInventoryStore();
+  const { incrementQuantity, decrementQuantity, updateQuantity, assignBarcode } = useInventoryStore();
   const [isEditing, setIsEditing] = useState(false);
   const [editValue, setEditValue] = useState(item.quantity.toString());
   const inputRef = useRef<HTMLInputElement>(null);
+  const { toast } = useToast();
 
   const isLowStock = item.quantity <= (item.lowStockLevel || 0);
 
@@ -43,32 +46,56 @@ export function InventoryItem({ item }: InventoryItemProps) {
     }
   };
 
+  const handleBarcodeLinked = (barcode: string) => {
+    assignBarcode(item.id, barcode);
+    toast({
+      title: "Barcode Linked",
+      description: `Linked ${barcode} to ${item.name}`,
+    });
+  };
+
   return (
     <div 
       className={cn(
-        "flex items-center justify-between p-4 border-b border-border bg-card transition-colors",
+        "flex items-center justify-between p-4 border-b border-border bg-card transition-colors relative group",
         isLowStock && "bg-destructive/5 border-l-4 border-l-destructive"
       )}
       data-testid={`item-${item.id}`}
     >
-      <div className="flex-1 pr-4">
-        <div className="flex items-center gap-2">
-          <h3 className="font-bold text-lg leading-tight text-foreground">{item.name}</h3>
+      <div className="flex-1 pr-4 min-w-0">
+        <div className="flex items-center gap-2 mb-1">
+          <h3 className="font-bold text-lg leading-tight text-foreground truncate">{item.name}</h3>
           {isLowStock && (
-            <AlertTriangle className="w-4 h-4 text-destructive animate-pulse" />
+            <AlertTriangle className="w-4 h-4 text-destructive animate-pulse shrink-0" />
           )}
         </div>
-        <div className="flex items-center gap-2 mt-1">
-          <span className="text-sm text-muted-foreground uppercase tracking-wider font-medium text-[10px] bg-muted px-1.5 py-0.5 rounded">
+        
+        <div className="flex items-center gap-2 flex-wrap">
+          <span className="text-xs text-muted-foreground uppercase tracking-wider font-medium text-[10px] bg-muted px-1.5 py-0.5 rounded whitespace-nowrap">
             {item.subcategory}
           </span>
-          <span className="text-xs text-muted-foreground">
+          <span className="text-xs text-muted-foreground whitespace-nowrap">
             {item.unit}
           </span>
+          
+          <BarcodeScanner 
+            onScan={handleBarcodeLinked}
+            trigger={
+              <button 
+                className={cn(
+                  "ml-2 p-1 rounded hover:bg-muted transition-colors",
+                  item.barcode ? "text-primary" : "text-muted-foreground/30 hover:text-muted-foreground"
+                )}
+                title={item.barcode ? `Linked: ${item.barcode}` : "Link Barcode"}
+              >
+                <QrCode className="w-4 h-4" />
+              </button>
+            }
+          />
         </div>
       </div>
 
-      <div className="flex items-center gap-1">
+      <div className="flex items-center gap-1 shrink-0">
         <button
           onClick={() => decrementQuantity(item.id)}
           className="h-12 w-12 flex items-center justify-center rounded-l-lg bg-secondary text-secondary-foreground hover:bg-secondary/80 active:bg-secondary/60 transition-colors touch-manipulation"
