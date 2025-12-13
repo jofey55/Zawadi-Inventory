@@ -1,4 +1,4 @@
-import { Category } from "@/lib/data";
+import { type Category } from "@/lib/store";
 import { cn } from "@/lib/utils";
 
 interface CategoryToggleProps {
@@ -17,6 +17,7 @@ export function CategoryToggle({ selected, onSelect }: CategoryToggleProps) {
             ? "bg-white text-foreground shadow-sm" 
             : "text-muted-foreground hover:text-foreground"
         )}
+        data-testid="btn-category-food"
       >
         Food
       </button>
@@ -28,6 +29,7 @@ export function CategoryToggle({ selected, onSelect }: CategoryToggleProps) {
             ? "bg-white text-foreground shadow-sm" 
             : "text-muted-foreground hover:text-foreground"
         )}
+        data-testid="btn-category-packaging"
       >
         Packaging
       </button>

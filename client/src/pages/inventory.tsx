@@ -1,18 +1,27 @@
-import { useState } from "react";
-import { Category, CATEGORIES } from "@/lib/data";
-import { useInventoryStore } from "@/lib/store";
+import { useState, useEffect } from "react";
+import { useInventoryStore, type Category } from "@/lib/store";
 import { InventoryItem } from "@/components/inventory-item";
 import { CategoryToggle } from "@/components/category-toggle";
 import { BarcodeScanner } from "@/components/barcode-scanner";
 import { Search, AlertTriangle, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
+const CATEGORIES = {
+  food: ["Produce", "Proteins", "Dairy", "Frozen", "Dried Goods", "Oils & Vinegars", "Herbs & Spices"],
+  packaging: ["Bowls & Lids", "Cups & Lids", "Sauce Cups", "Utensils", "Napkins", "Trash Bags", "Aluminum Pans"]
+};
+
 export default function InventoryPage() {
   const [selectedCategory, setSelectedCategory] = useState<Category>("food");
   const [selectedSubcategory, setSelectedSubcategory] = useState<string | null>(null);
   const [showOnlyLowStock, setShowOnlyLowStock] = useState(false);
   
-  const { items, searchQuery, setSearchQuery } = useInventoryStore();
+  const { items, searchQuery, setSearchQuery, fetchItems, isLoading } = useInventoryStore();
+
+  // Fetch items on mount
+  useEffect(() => {
+    fetchItems();
+  }, [fetchItems]);
 
   const lowStockCount = items.filter(i => i.quantity <= i.lowStockLevel).length;
 
@@ -49,6 +58,17 @@ export default function InventoryPage() {
   const currentSubcategories = CATEGORIES[selectedCategory];
   const sortedSubcategories = currentSubcategories.filter(sub => itemsBySubcategory[sub]);
 
+  if (isLoading && items.length === 0) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-primary mx-auto mb-4"></div>
+          <p className="text-muted-foreground">Loading inventory...</p>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-background pb-20">
       {/* Header */}
@@ -67,11 +87,13 @@ export default function InventoryPage() {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="w-full h-10 pl-9 pr-4 rounded-md border border-input bg-muted/50 text-sm focus:outline-none focus:ring-2 focus:ring-ring transition-all"
+              data-testid="input-search"
             />
             {searchQuery && (
               <button 
                 onClick={() => setSearchQuery("")}
                 className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                data-testid="btn-clear-search"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -93,6 +115,7 @@ export default function InventoryPage() {
                 ? "bg-destructive text-destructive-foreground border-destructive"
                 : "bg-destructive/10 text-destructive border-destructive/20 hover:bg-destructive/15"
             )}
+            data-testid="btn-low-stock-alert"
           >
             <div className="flex items-center gap-2 font-medium">
               <AlertTriangle className="w-5 h-5" />
@@ -123,6 +146,7 @@ export default function InventoryPage() {
                   ? "bg-foreground text-background border-foreground"
                   : "bg-background text-muted-foreground border-border hover:border-foreground/50"
               )}
+              data-testid="btn-subcategory-all"
             >
               All
             </button>
@@ -136,6 +160,7 @@ export default function InventoryPage() {
                     ? "bg-foreground text-background border-foreground"
                     : "bg-background text-muted-foreground border-border hover:border-foreground/50"
                 )}
+                data-testid={`btn-subcategory-${sub.toLowerCase().replace(/\s+/g, '-')}`}
               >
                 {sub}
               </button>

@@ -1,6 +1,5 @@
 import { Minus, Plus, Pencil, AlertTriangle, QrCode } from "lucide-react";
-import { InventoryItem as ItemType } from "@/lib/data";
-import { useInventoryStore } from "@/lib/store";
+import { useInventoryStore, type InventoryItem as ItemType } from "@/lib/store";
 import { useState, useRef, useEffect } from "react";
 import { cn } from "@/lib/utils";
 import { BarcodeScanner } from "@/components/barcode-scanner";
