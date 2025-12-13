@@ -1,0 +1,220 @@
+Perfect. This is the **right call** 👍
+Below is a **clean, copy-paste-ready prompt for Replit** to build a **brand-new, simple Railway-ready inventory app** from scratch.
+
+This avoids technical debt, avoids over-engineering, and matches **exactly how a restaurant actually works day-to-day**.
+
+---
+
+# 📦 Replit Prompt — Simple Restaurant Inventory App (Railway Ready)
+
+## Project Name
+
+**Zawadi Inventory** (or any name you want)
+
+---
+
+## Goal
+
+Build a **very simple, lightweight inventory tracking web app** for **one restaurant only**.
+This is **not** a multi-business system, not a POS, not an ordering tool.
+
+The app’s only job:
+
+> Track how much inventory we currently have.
+
+---
+
+## Tech Stack (Required)
+
+* **Frontend:** React + Vite
+* **Backend:** Node.js + Express
+* **Database:** SQLite (local for now, easy to migrate later)
+* **Deployment target:** Railway
+* **No authentication** for now
+* **Mobile-first UI**
+
+Keep dependencies minimal.
+
+---
+
+## App Scope (Hard Rules)
+
+* One business only (the restaurant)
+* One app screen
+* No dashboards
+* No reports
+* No charts
+* No ordering system
+* No costs or vendors
+* No multi-location logic
+
+This is a **digital clipboard**, not enterprise software.
+
+---
+
+## Data Model
+
+### InventoryItem
+
+```ts
+id
+name
+category        // "food" or "packaging"
+subcategory     // produce, protein, bowls, cups, etc.
+quantity
+unit            // case, lb, each
+barcode         // optional
+lowStockLevel   // optional
+updatedAt
+```
+
+---
+
+## Categories (Locked)
+
+### Top-Level Categories (ONLY THESE TWO)
+
+1. **Food**
+2. **Packaging & Supplies**
+
+---
+
+### Food Subcategories
+
+Used only for filtering:
+
+* Produce
+* Proteins
+* Dairy
+* Frozen
+* Dried Goods
+* Oils & Vinegars
+* Herbs & Spices
+
+---
+
+### Packaging & Supplies Subcategories
+
+* Bowls & Lids
+* Cups & Lids
+* Sauce Cups
+* Utensils
+* Napkins
+* Trash Bags
+* Aluminum Pans
+
+---
+
+## Core Features (Minimal)
+
+### Inventory Screen (Main + Only Screen)
+
+Layout:
+
+```
+[ Food | Packaging ]   (toggle)
+
+[ Subcategory Filter ] (optional)
+
+---------------------------------
+Item Name     Qty   [+] [-] [✏️]
+---------------------------------
+```
+
+Each item supports only:
+
+* ➕ Add quantity
+* ➖ Remove quantity
+* ✏️ Set quantity manually
+
+No confirmations.
+No workflows.
+
+---
+
+### Barcode Scanning
+
+* Enable barcode scanning using device camera
+* Scanning a barcode should:
+
+  * Instantly find the item
+  * Open quick quantity update
+* Barcode field is optional per item
+
+---
+
+### Low Stock Indicator
+
+* Each item can have a low-stock number
+* If quantity ≤ low-stock:
+
+  * Show visual warning (yellow/red)
+* No notifications yet
+
+---
+
+## API Endpoints (Only These)
+
+```http
+GET    /items
+POST   /items
+PUT    /items/:id
+POST   /items/barcode
+```
+
+That’s it.
+
+---
+
+## UI Rules
+
+* Large buttons (kitchen-friendly)
+* Fast loading
+* No animations
+* Clean typography
+* Works well on phones
+
+---
+
+## Deployment Rules (Railway)
+
+* App must run on `process.env.PORT`
+* No hard-coded ports
+* Single start command:
+
+```bash
+npm run build && npm start
+```
+
+or equivalent
+
+---
+
+## Final Instruction
+
+> Build the simplest possible inventory app that a kitchen manager can use in under 10 seconds without training.
+
+If something isn’t required for **counting inventory**, do not add it.
+
+---
+
+## Success Test
+
+If a user can:
+
+1. Open the app
+2. Scan an item
+3. Update quantity
+
+in **under 5 seconds**, the app is done.
+
+---
+
+If you want next, I can:
+
+* 📋 Generate **seed inventory data** from your real items
+* 🧱 Write a **bare-bones database schema**
+* 🚀 Give you a **Railway deploy checklist**
+* 📱 Mock the UI visually before Replit builds it
+
+Just say which one.
